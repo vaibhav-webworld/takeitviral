@@ -338,13 +338,24 @@ document.fonts?.ready.then(() => { measure(); frame(); });
 /* ---------- reels ---------- */
 const reels = $$('.reels .reel');
 const start = (v) => v.play().catch(() => {});
+// nothing is heard once it's scrolled away. Zero is in there for things started while half off screen
+function whenGone(el, least, stop) {
+  let last = 0;
+  new IntersectionObserver((entries) => {
+    for (const { intersectionRatio: seen } of entries) {
+      if (seen < least && seen <= last) stop();
+      last = seen;
+    }
+  }, { threshold: [0, least] }).observe(el);
+}
 const watch = new IntersectionObserver((entries) => {
-  for (const { target, isIntersecting } of entries) {
+  for (const { target, intersectionRatio } of entries) {
+    const isIntersecting = intersectionRatio >= 0.55;
     const v = $('video', target);
     if (isIntersecting) { if (!still || target.classList.contains('on')) start(v); }
     else { v.pause(); quiet(target); }
   }
-}, { threshold: 0.55 });
+}, { threshold: [0, 0.55] });
 
 function quiet(r) {
   r.classList.remove('on');
@@ -376,9 +387,15 @@ for (const b of picks) {
     picks.forEach((o) => o.setAttribute('aria-pressed', o === b));
     cinema.poster = `media/${b.dataset.v}.webp`;
     cinema.src = `media/${b.dataset.v}.mp4`;
+    cinema.scrollIntoView({ block: 'nearest' });
     start(cinema);
   });
 }
+// full screen and picture in picture are a choice, so those keep playing
+whenGone(cinema, 0.4, () => {
+  if (document.fullscreenElement || cinema.webkitDisplayingFullscreen || document.pictureInPictureElement === cinema) return;
+  cinema.pause();
+});
 
 /* ---------- 150M+ eyes ---------- */
 const screens = Math.round(150e6 / (innerWidth * innerHeight));
@@ -447,6 +464,7 @@ hold.addEventListener('contextmenu', (e) => e.preventDefault());
 hold.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) roll(); } });
 hold.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') release(); });
 hold.addEventListener('blur', release);
+whenGone(cutaway, 0.2, () => { if (rolling) stopRolling(performance.now()); });
 
 /* ---------- the reel about you ---------- */
 const you = sections.length - 1;
@@ -506,6 +524,7 @@ player.addEventListener('click', () => {
   player.classList.add('on');
   $('.chip', player).textContent = 'Mute';
 });
+whenGone(player, 0.3, hushReel);
 star.addEventListener('input', () => { if (!taping) { hushReel(); write(); fresh(); } });
 star.addEventListener('keydown', (e) => { if (e.key === 'Enter') { star.blur(); player.click(); } });
 
@@ -579,6 +598,7 @@ async function tape() {
     const name = star.value.trim().replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase() || 'you';
     file = new File(parts, `take-it-viral-starring-${name}.${type.split('/')[1]}`, { type });
     const v = document.createElement('video');
+    whenGone(v, 0.3, () => v.pause());
     v.src = URL.createObjectURL(file);
     v.poster = screen.toDataURL('image/jpeg', 0.8);
     v.controls = v.loop = v.playsInline = true;
