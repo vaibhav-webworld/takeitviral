@@ -29,7 +29,7 @@ The closing reel is built from the visit itself (time per section, distance scro
 
 The sheet asks when they want to start, whether the price works, and what to watch first. "Just looking" and "Too much right now" (at the lowest price) get a polite not yet instead of the calendar. Too much for a bigger plan gets offered the smallest one.
 
-- Prices are the `data-price` on each plan in `index.html`. The lowest one is also written out in the plans intro and in the "not yet" text
+- Prices are on each plan card in `index.html`, twice: the text people see and the `data-price` on its button. The lowest one is also written out in the "not yet" text
 - `takeitviral.com/#book` opens the questions directly, for links in bios and emails
 
 ## Adding a reel
