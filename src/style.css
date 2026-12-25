@@ -13,6 +13,9 @@
 }
 *{box-sizing:border-box;margin:0;min-width:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+/* no scroll bar on the page or the booking sheet. The segments at the top show how far you are */
+html,.slots{scrollbar-width:none}
+html::-webkit-scrollbar,.slots::-webkit-scrollbar{display:none}
 body{font:500 18px/1.45 Schibsted,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--ink);overflow-x:clip}
 img,video{display:block;max-width:100%;height:auto}
 a{color:inherit}
