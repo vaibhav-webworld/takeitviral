@@ -368,7 +368,7 @@ for (const r of reels) {
     const v = $('video', r);
     if (r.classList.contains('on')) { quiet(r); if (still) v.pause(); return; }
     reels.forEach(quiet);
-    cinema.pause();
+    hushLong();
     hushReel();
     r.classList.add('on');
     $('.chip', r).textContent = 'Mute';
@@ -379,23 +379,74 @@ for (const r of reels) {
 }
 
 /* ---------- long form ---------- */
-const cinema = $('.cinema video');
+const long = $('.long');
+const show = $('.show', long);
+const films = $$('video', show);
 const picks = $$('.picks button');
-cinema.addEventListener('play', () => { reels.forEach(quiet); hushReel(); });
-for (const b of picks) {
-  b.addEventListener('click', () => {
-    picks.forEach((o) => o.setAttribute('aria-pressed', o === b));
-    cinema.poster = `media/${b.dataset.v}.webp`;
-    cinema.src = `media/${b.dataset.v}.mp4`;
-    cinema.scrollIntoView({ block: 'nearest' });
-    start(cinema);
-  });
+const sound = $('.sound', show);
+let act = 0; // the one on screen
+let seen = false;
+// full screen and picture in picture are a choice, so those are left alone
+const big = () => document.fullscreenElement || films[act].webkitDisplayingFullscreen || document.pictureInPictureElement === films[act];
+
+function hushLong() {
+  films[act].muted = true;
+  show.classList.remove('loud');
+  sound.textContent = 'Sound';
 }
-// full screen and picture in picture are a choice, so those keep playing
-whenGone(cinema, 0.4, () => {
-  if (document.fullscreenElement || cinema.webkitDisplayingFullscreen || document.pictureInPictureElement === cinema) return;
-  cinema.pause();
+function loud() {
+  reels.forEach(quiet);
+  hushReel();
+  films[act].muted = false;
+  show.classList.add('loud');
+  sound.textContent = 'Mute';
+}
+function cutTo(i) {
+  if (i === act) return;
+  hushLong(); // the next one always starts silent
+  films[act].pause();
+  act = i;
+  films.forEach((v, n) => v.classList.toggle('on', n === act));
+  picks.forEach((b, n) => b.setAttribute('aria-pressed', n === act));
+  if (films[act].readyState) films[act].currentTime = 0;
+  if (seen && !still) start(films[act]);
+}
+// the section holds still while the scroll runs through all three. With reduced motion it's just a list
+const run = () => long.offsetHeight - innerHeight;
+const held = () => !still && run() > innerHeight * 0.5;
+addEventListener('scroll', () => {
+  if (!held() || big()) return;
+  const p = -long.getBoundingClientRect().top / run();
+  cutTo(Math.min(2, Math.max(0, Math.floor(p * 3))));
+}, { passive: true });
+picks.forEach((b, i) => b.addEventListener('click', () => {
+  if (held()) return scrollTo({ top: scrollY + long.getBoundingClientRect().top + (run() * (i + 0.5)) / 3 });
+  cutTo(i);
+  start(films[act]);
+}));
+show.addEventListener('click', (e) => {
+  if (e.target.closest('.full') || big()) return;
+  if (!films[act].muted) { hushLong(); if (still) films[act].pause(); return; }
+  loud();
+  if (films[act].readyState) films[act].currentTime = 0;
+  start(films[act]);
 });
+$('.full', show).addEventListener('click', () => {
+  const v = films[act];
+  loud();
+  start(v);
+  if (v.requestFullscreen) v.requestFullscreen().catch(() => {});
+  else v.webkitEnterFullscreen?.(); // iPhones
+});
+document.addEventListener('fullscreenchange', () => films.forEach((v) => { v.controls = document.fullscreenElement === v; }));
+films.forEach((v) => v.addEventListener('webkitendfullscreen', () => setTimeout(start, 100, v))); // iPhones pause on the way out
+new IntersectionObserver((entries) => {
+  const was = seen;
+  seen = entries.at(-1).intersectionRatio >= 0.4;
+  if (big()) return;
+  if (seen && !was && !still) start(films[act]);
+  if (!seen) { hushLong(); films[act].pause(); }
+}, { threshold: [0, 0.4] }).observe(show);
 
 /* ---------- the names ---------- */
 new IntersectionObserver(([e], io) => {
@@ -435,7 +486,7 @@ let rolling = null; // { at, bus, until }
 function roll() {
   if (rolling) return;
   reels.forEach(quiet);
-  cinema.pause();
+  hushLong();
   hushReel();
   const ac = audio();
   const b = bus();
@@ -523,7 +574,7 @@ player.addEventListener('click', () => {
   if (taping) return;
   if (score) return hushReel();
   reels.forEach(quiet);
-  cinema.pause();
+  hushLong();
   write();
   sing();
   player.classList.add('on');
@@ -573,7 +624,7 @@ function fresh() {
 async function tape() {
   hushReel();
   reels.forEach(quiet);
-  cinema.pause();
+  hushLong();
   write();
   taping = true;
   save.disabled = true;
@@ -693,8 +744,9 @@ document.addEventListener('visibilitychange', () => {
   document.title = document.hidden ? 'You scrolled off. Classic.' : title;
   if (document.hidden) hiddenAt = performance.now();
   else visit.since += performance.now() - hiddenAt; // another tab isn't staying
-  if (document.hidden) { release(); hushReel(); scrap?.(); reels.forEach((r) => $('video', r).pause()); }
-  else reels.forEach((r) => {
+  if (document.hidden) { release(); hushReel(); scrap?.(); reels.forEach((r) => $('video', r).pause()); if (!big()) { hushLong(); films[act].pause(); } }
+  else if (seen && !still) start(films[act]);
+  if (!document.hidden) reels.forEach((r) => {
     const b = r.getBoundingClientRect();
     if (!still && b.top < innerHeight * 0.45 && b.bottom > innerHeight * 0.55 && b.left < innerWidth && b.right > 0) start($('video', r));
   });

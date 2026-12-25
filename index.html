@@ -150,13 +150,21 @@
   </div>
 
   <div class="long">
-    <h2>We do long, too.</h2>
-    <div class="cinema">
-      <video controls playsinline preload="none" src="/media/long-promo.mp4" poster="/media/long-promo.webp"></video>
-      <div class="picks" role="group" aria-label="Choose a video">
-        <button data-v="long-promo" aria-pressed="true"><b>Promo</b><span>Selling a service without boring anyone, 0:39</span></button>
-        <button data-v="long-story" aria-pressed="false"><b>Story</b><span>Talking head meets motion graphics, 0:37</span></button>
-        <button data-v="long-explainer" aria-pressed="false"><b>Explainer</b><span>A YouTube video in Hindi, 1:40</span></button>
+    <div class="held">
+      <h2>We do long, too.</h2>
+      <div class="cinema">
+        <div class="show">
+          <video class="on" src="/media/long-promo.mp4" poster="/media/long-promo.webp" muted loop playsinline preload="none"></video>
+          <video src="/media/long-story.mp4" poster="/media/long-story.webp" muted loop playsinline preload="none"></video>
+          <video src="/media/long-explainer.mp4" poster="/media/long-explainer.webp" muted loop playsinline preload="none"></video>
+          <button class="chip sound" type="button">Sound</button>
+          <button class="chip full" type="button">Full screen</button>
+        </div>
+        <div class="picks" role="group" aria-label="Choose a video">
+          <button type="button" aria-pressed="true"><b>Promo</b><span>Selling a service without boring anyone, 0:39</span></button>
+          <button type="button" aria-pressed="false"><b>Story</b><span>Talking head meets motion graphics, 0:37</span></button>
+          <button type="button" aria-pressed="false"><b>Explainer</b><span>A YouTube video in Hindi, 1:40</span></button>
+        </div>
       </div>
     </div>
   </div>
