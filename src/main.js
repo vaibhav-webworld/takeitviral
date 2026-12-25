@@ -451,7 +451,7 @@ new IntersectionObserver((entries) => {
 /* ---------- the names ---------- */
 new IntersectionObserver(([e], io) => {
   if (e.isIntersecting) { e.target.classList.add('in'); io.disconnect(); }
-}, { threshold: 0.3 }).observe($('.names'));
+}, { threshold: 0.5 }).observe($('.names'));
 
 /* ---------- 150M+ eyes ---------- */
 const screens = Math.round(150e6 / (innerWidth * innerHeight));
