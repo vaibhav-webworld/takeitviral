@@ -49,7 +49,7 @@ section{padding:clamp(80px,10vw,160px) var(--gut)}
 .top[data-tone=light] .call{background:var(--yellow);color:var(--ink)}
 
 /* 1. don't scroll */
-.hook{padding:0;background:var(--yellow);--min:520px;--h:min(162vw,calc(100svh - var(--top) - 39vw))}
+.hook{padding:0;background:var(--yellow);--min:520px;--h:min(162vw,calc(100svh - var(--top) - 39vw - 30px))}
 .stage{position:relative;overflow:hidden}
 .scene{position:relative;height:100svh;min-height:var(--min)}
 .scene h1{font-size:23.6vw;line-height:.86;padding:calc(var(--top) + 6px) var(--gut) 0;letter-spacing:-.035em}
@@ -66,11 +66,15 @@ section{padding:clamp(80px,10vw,160px) var(--gut)}
 .scene .kanda{position:absolute;bottom:-1px;left:50%;height:var(--h);translate:-48.5% 0}
 .pitch{position:absolute;inset:auto 0 0;padding:44px var(--gut) calc(22px + env(safe-area-inset-bottom));color:var(--white);background:linear-gradient(transparent,var(--ink) 44px)}
 .pitch p{font-size:19px;line-height:1.3;font-weight:600;margin-bottom:16px;max-width:25em;text-wrap:pretty}
+.pitch b{display:block;font-size:16px;font-weight:750;color:var(--yellow);margin-top:8px}
 .pitch .btn{background:var(--yellow);color:var(--ink)}
 .turn{background:var(--ink);color:var(--white);min-height:100svh;display:grid;place-content:center;justify-items:center;text-align:center;padding:var(--gut);gap:clamp(20px,3vw,40px)}
 .turn h2{font-size:clamp(70px,12.6vw,250px);letter-spacing:-.035em}
 .turn p{font-size:clamp(20px,2vw,30px);line-height:1.3;font-weight:600;max-width:24em;text-wrap:balance}
-@media(max-width:700px){.turn h2{font-size:18.6vw}}
+@media(max-width:700px){.turn h2{font-size:18.6vw}.scene .kanda{bottom:18px}}
+/* short screens keep the face and the names, and lose a sentence */
+@media(max-height:720px) and (max-width:1000px){.pitch p span{display:none}}
+@media(max-height:720px) and (max-aspect-ratio:1/1){.scene .kanda{bottom:46px}}
 
 .js .hook.pin{height:270svh}
 .js .hook.pin .stage{position:sticky;top:0;height:100svh;min-height:var(--min)}
@@ -89,8 +93,26 @@ section{padding:clamp(80px,10vw,160px) var(--gut)}
   .pitch{inset:auto 0 0;padding:0 var(--gut) clamp(24px,3.4vw,48px);background:none;color:var(--ink);display:flex;justify-content:space-between;align-items:end;pointer-events:none}
   .pitch>*{pointer-events:auto}
   .pitch p{margin:0;max-width:calc((100vw - var(--h)*1.034)/2 - var(--f)*.38 - var(--gut) - 6px);width:13.5em;font-size:clamp(17px,1.4vw,24px)}
+  .pitch b{font-size:inherit;color:inherit;margin-top:14px}
   .pitch .btn{background:var(--ink);color:var(--yellow)}
 }
+
+@media(max-height:480px) and (min-aspect-ratio:13/10){.pitch{padding-bottom:16px}.pitch p{font-size:15px;line-height:1.25}.pitch b{margin-top:8px}.names h2{padding-block:0 8px;font-size:26px}.names li{font-size:13svh}}
+
+/* the names. One each, as loud as they get */
+.names{background:var(--yellow);padding:var(--top) 0 0;min-height:100svh;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+.names h2{font-size:clamp(28px,4vw,64px);padding:clamp(12px,2vw,28px) var(--gut) clamp(10px,1.4vw,20px)}
+.names ul{list-style:none;padding:0;display:grid;grid-auto-rows:minmax(min-content,1fr)}
+.names li{font:400 min(13vw,15svh)/.92 var(--big);letter-spacing:-.045em;white-space:nowrap;display:flex;align-items:center;padding:.12em var(--gut) .16em;overflow:hidden}
+.names li:nth-child(1){background:var(--ink);color:var(--yellow)}
+.names li:nth-child(2){background:var(--lilac)}
+.names li:nth-child(3){background:var(--white)}
+.names li:nth-child(4){background:var(--yellow)}
+.names span{flex:none;transition:transform .5s cubic-bezier(.2,1.25,.4,1)}
+.js .names:not(.in) span{transform:translateX(-105vw)}
+.names li:nth-child(2) span{transition-delay:.12s}
+.names li:nth-child(3) span{transition-delay:.24s}
+.names li:nth-child(4) span{transition-delay:.36s}
 
 /* 2. views */
 .views{position:relative;background:var(--ink);color:var(--white);padding:0;min-height:118svh;display:grid;align-items:center;overflow:hidden;cursor:crosshair}
@@ -186,8 +208,6 @@ cite{display:block;margin-top:16px;font-size:18px;font-weight:600}
 .faces img{flex:none;width:56px;height:56px;object-fit:cover;object-position:50% 20%;border-radius:14px}
 .faces img+img{margin-left:6px;object-position:50% 12%}
 .faces span{margin-left:16px;max-width:17em}
-.seen{align-self:center;font-weight:800}
-.seen span{display:block;font-weight:500}
 
 /* 6. the timeline */
 .steps{background:var(--ink);color:var(--white)}

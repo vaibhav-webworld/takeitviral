@@ -397,6 +397,11 @@ whenGone(cinema, 0.4, () => {
   cinema.pause();
 });
 
+/* ---------- the names ---------- */
+new IntersectionObserver(([e], io) => {
+  if (e.isIntersecting) { e.target.classList.add('in'); io.disconnect(); }
+}, { threshold: 0.3 }).observe($('.names'));
+
 /* ---------- 150M+ eyes ---------- */
 const screens = Math.round(150e6 / (innerWidth * innerHeight));
 $('.screens').textContent = `${screens} of your screens`;
