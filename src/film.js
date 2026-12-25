@@ -73,7 +73,7 @@ export function draw(g, shots, time) {
   g.setTransform(g.canvas.width / W, 0, 0, g.canvas.height / H, 0, 0);
   g.fillStyle = s.bg;
   g.fillRect(0, 0, W, H);
-  const punch = 1 + 0.07 * (1 - ease(t / 0.2)); // every cut lands with a little push
+  const punch = 1 + 0.07 * (1 - ease(t / (s.land ?? 0.2))); // every cut lands with a little push
   g.save();
   g.translate(W / 2, H / 2);
   g.scale(punch, punch);
@@ -173,6 +173,8 @@ export const EDIT = [
 ];
 
 /* ---------- a reel about whoever is reading the page ---------- */
+// Slower than the potato on purpose: this one has things to read. Every cut still lands on a beat
+export const BEAT = 0.6;
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 export function starring({ name, hour, minute, lasted, metres, touch, stops, asks, held, total, trail, backs }) {
@@ -183,27 +185,28 @@ export function starring({ name, hour, minute, lasted, metres, touch, stops, ask
   const far = metres < 1 ? `${Math.max(1, Math.round(metres * 100))} cm` : `${metres < 10 ? metres.toFixed(1) : Math.round(metres)} m`;
   const best = stops.reduce((a, s) => (s.sec > a.sec ? s : a), stops[0]);
   const most = Math.max(best.sec, 1);
+  const SLOW = 0.6; // lines land this much slower than in the potato edit
   const shots = [
-    { d: 1, bg: YELLOW, draw(g, t) {
-      type(g, [name || 'You'], { t, top: 170, cap: 380 });
-      star(g, { x: 360, y: 1330 - 420 * ease(t / 0.3), w: 470 * size, fill: LILAC, look: [0, -0.8], rot: Math.sin(t * 9) * 0.05 });
+    { d: 3 * BEAT, bg: YELLOW, draw(g, t) {
+      type(g, [name || 'You'], { t: t * SLOW, top: 170, cap: 380 });
+      star(g, { x: 360, y: 1330 - 420 * ease(t / 0.5), w: 470 * size, fill: LILAC, look: [0, -0.8], rot: Math.sin(t * 5) * 0.05 });
     } },
-    { d: 1.5, bg: LILAC, draw(g, t) {
-      type(g, ['opened', 'our site', { s: `at ${at}` }], { t, mid: 560, lag: 0.25 });
-      if (t > 0.75) small(g, aside, 960, INK, 52);
+    { d: 6 * BEAT, bg: LILAC, draw(g, t) {
+      type(g, ['opened', 'our site', { s: `at ${at}` }], { t: t * SLOW, mid: 560, lag: 0.25 });
+      if (t > 3 * BEAT) small(g, aside, 960, INK, 52);
     } },
-    { d: 1, bg: YELLOW, draw(g, t) {
-      type(g, ['We said', 'don’t.'], { t, top: 150 });
-      star(g, { x: 360, y: 1010, w: 480 * size, fill: WHITE, look: [t < 0.5 ? -1 : 1, -0.1], lid: 0.28 }); // very guilty
+    { d: 4 * BEAT, bg: YELLOW, draw(g, t) {
+      type(g, ['We said', 'don’t.'], { t: t * SLOW, lag: 0.3, top: 150 });
+      star(g, { x: 360, y: 1010, w: 480 * size, fill: WHITE, look: [t < 2 * BEAT ? -1 : 1, -0.1], lid: 0.28 }); // very guilty
     } },
   ];
-  if (lasted) shots.push({ d: 1.5, bg: INK, draw(g, t) {
-    const n = lasted * ease(t / 0.8);
-    type(g, [{ s: `${name ? 'They' : 'You'} ${lasted < 5 ? 'lasted' : 'held out'}`, cap: 120 }, { s: lasted < 60 ? n.toFixed(1) : clock(n), c: YELLOW, cap: 420 }, { s: lasted < 60 ? 'seconds.' : 'minutes.', cap: 170 }], { t: t + 0.2, color: WHITE, gap: 46 });
+  if (lasted) shots.push({ d: 5 * BEAT, bg: INK, draw(g, t) {
+    const n = lasted * ease(t / 1.2);
+    type(g, [{ s: `${name ? 'They' : 'You'} ${lasted < 5 ? 'lasted' : 'held out'}`, cap: 120 }, { s: lasted < 60 ? n.toFixed(1) : clock(n), c: YELLOW, cap: 420 }, { s: lasted < 60 ? 'seconds.' : 'minutes.', cap: 170 }], { t: t * SLOW + 0.2, color: WHITE, gap: 46 });
   } });
-  shots.push({ d: 1, bg: WHITE, draw(g, t) {
+  shots.push({ d: 5 * BEAT, bg: WHITE, draw(g, t) {
     // a tape measure whipping past
-    const run = ease(t / 0.9) * 4600;
+    const run = ease(t / 2) * 4600;
     g.fillStyle = YELLOW;
     g.fillRect(0, 0, 190, H);
     g.fillStyle = INK;
@@ -213,12 +216,12 @@ export function starring({ name, hour, minute, lasted, metres, touch, stops, ask
     }
     g.save();
     g.translate(90, 0);
-    type(g, [{ s: touch ? 'Thumb ran' : 'Scrolled', cap: 110 }, { s: far, cap: 330 }], { t, max: 450, gap: 40 });
+    type(g, [{ s: touch ? 'Thumb ran' : 'Scrolled', cap: 110 }, { s: far, cap: 330 }], { t: t * SLOW, max: 450, gap: 40 });
     g.restore();
   } });
-  if (trail.length > 12) shots.push({ d: 2, bg: INK, draw(g, t) {
+  if (trail.length > 12) shots.push({ d: 7 * BEAT, bg: INK, draw(g, t) {
     // the actual way they went, top of the page to the bottom
-    const upto = Math.max(2, Math.floor(trail.length * ease(t / 1.5)));
+    const upto = Math.max(2, Math.floor(trail.length * ease(t / 3)));
     const at = ([x, y]) => [60 + x * 600, 340 + y * 650];
     g.lineWidth = 9;
     g.lineJoin = g.lineCap = 'round';
@@ -232,47 +235,48 @@ export function starring({ name, hour, minute, lasted, metres, touch, stops, ask
     g.stroke();
     const [x, y] = at(trail[upto - 1]);
     star(g, { x: x + (touch ? 0 : 40), y: y + (touch ? 70 : 60), w: 118, fill: touch ? LILAC : WHITE, look: [0, 1] });
-    type(g, backs ? [{ s: 'Went back up', cap: 100 }, { s: backs === 1 ? 'once.' : `${backs} times.`, cap: 140 }] : [{ s: 'Never once', cap: 100 }, { s: 'looked back.', cap: 140 }], { t, top: 70, color: WHITE });
+    type(g, backs ? [{ s: 'Went back up', cap: 100 }, { s: backs === 1 ? 'once.' : `${backs} times.`, cap: 140 }] : [{ s: 'Never once', cap: 100 }, { s: 'looked back.', cap: 140 }], { t: t * SLOW, top: 70, color: WHITE });
     small(g, touch ? 'Where the thumb went, for real' : 'Where the cursor went, for real', 1206, WHITE, 32);
   } });
-  shots.push({ d: 1.5, bg: YELLOW, draw(g, t) {
-    type(g, [{ s: 'Got stuck on', cap: 96 }, { s: best.name, cap: 190 }], { t, top: 120, gap: 34 });
+  shots.push({ d: 7 * BEAT, bg: YELLOW, draw(g, t) {
+    type(g, [{ s: 'Got stuck on', cap: 96 }, { s: best.name, cap: 190 }], { t: t * SLOW, top: 120, gap: 34 });
     stops.forEach((s, i) => {
       const y = 480 + i * (670 / stops.length);
       const h = 670 / stops.length - 12;
       g.fillStyle = s === best ? INK : 'rgba(13,11,14,.28)';
-      g.fillRect(40, y, 14 + 626 * (s.sec / most) * ease((t - 0.1 - i * 0.04) / 0.4), h);
+      g.fillRect(40, y, 14 + 626 * (s.sec / most) * ease((t - 0.6 - i * 0.08) / 0.7), h);
     });
     small(g, 'Every second of the visit, section by section', 1212, INK, 30);
   } });
-  if (asks > 1) shots.push({ d: 1.5, bg: LILAC, draw(g, t) {
-    type(g, [{ s: 'Asked for viral', cap: 100 }, `${asks} times.`, { s: 'Still no.', cap: 210 }], { t, top: 130, lag: 0.3 });
-    star(g, { x: 360, y: 1060, w: 400 * size, fill: YELLOW, look: [0, -0.9], lid: 0.2, rot: Math.sin(t * 16) * 0.05 });
+  if (asks > 1) shots.push({ d: 6 * BEAT, bg: LILAC, draw(g, t) {
+    type(g, [{ s: 'Asked for viral', cap: 100 }, `${asks} times.`, { s: 'Still no.', cap: 210 }], { t: t * SLOW, top: 130, lag: 0.42 });
+    star(g, { x: 360, y: 1060, w: 400 * size, fill: YELLOW, look: [0, -0.9], lid: 0.2, rot: Math.sin(t * 7) * 0.05 });
   } });
-  else if (held > 1.5) shots.push({ d: 1.5, bg: LILAC, draw(g, t) {
-    type(g, [{ s: 'Watched a potato', cap: 100 }, `${Math.round(held)} sec.`], { t, top: 150, lag: 0.3 });
-    potato(g, { x: 360, y: 880, w: 580, rot: Math.sin(t * 25) * 0.04, look: [0, -0.4] });
+  else if (held > 1.5) shots.push({ d: 6 * BEAT, bg: LILAC, draw(g, t) {
+    type(g, [{ s: 'Watched a potato', cap: 100 }, `${Math.round(held)} sec.`], { t: t * SLOW, top: 150, lag: 0.42 });
+    potato(g, { x: 360, y: 880, w: 580, rot: Math.sin(t * 12) * 0.04, look: [0, -0.4] });
   } });
   const hush = length(shots);
-  shots.push({ d: 1.5, bg: INK, draw(g, t) {
-    stare(g, { x: 360, y: 420, w: 680 + t * 24, open: ease(t / 0.25) * (t > 1 && t < 1.12 ? 0.05 : 1) });
-    type(g, [{ s: 'and stayed', cap: 100 }, { s: clock(total), cap: 330, c: YELLOW }], { t: t - 0.2, top: 740, color: WHITE, gap: 40 });
+  shots.push({ d: 5 * BEAT, bg: INK, draw(g, t) {
+    stare(g, { x: 360, y: 420, w: 680 + t * 12, open: ease(t / 0.4) * (t > 1.8 && t < 1.94 ? 0.05 : 1) });
+    type(g, [{ s: 'and stayed', cap: 100 }, { s: clock(total), cap: 330, c: YELLOW }], { t: (t - 0.4) * SLOW, top: 740, color: WHITE, gap: 40 });
   } });
-  shots.push({ d: 2, bg: YELLOW, draw(g, t) {
-    if (t < 1) type(g, ['Now', 'picture', 'your'], { t, lag: 0.16 });
+  shots.push({ d: 7 * BEAT, bg: YELLOW, draw(g, t) {
+    if (t < 3 * BEAT) type(g, ['Now', 'picture', 'your'], { t: t * SLOW, lag: 0.24 });
     else {
-      crowd(g, t, 180, (x, y, r, c) => star(g, { x: x + 40, y: y + 60, w: 118, fill: (r + c) % 3 ? ((r + c) % 3 === 1 ? LILAC : WHITE) : YELLOW, look: [Math.sin(t * 5 + r), -0.4], lid: Math.sin(t * 9 + r * 2 + c * 5) > 0.95 ? 1 : 0, rot: Math.sin(t * 12 + c + r) * 0.08 }));
+      crowd(g, t, 180, (x, y, r, c) => star(g, { x: x + 40, y: y + 60, w: 118, fill: (r + c) % 3 ? ((r + c) % 3 === 1 ? LILAC : WHITE) : YELLOW, look: [Math.sin(t * 3 + r), -0.4], lid: Math.sin(t * 5 + r * 2 + c * 5) > 0.95 ? 1 : 0, rot: Math.sin(t * 6 + c + r) * 0.08 }));
       g.fillStyle = INK;
       g.fillRect(0, 500, W, 260);
-      type(g, ['customers.'], { t: t - 1, mid: 630, color: WHITE });
+      type(g, ['customers.'], { t: (t - 3 * BEAT) * SLOW, mid: 630, color: WHITE });
     }
   } });
-  const end = 2;
+  const end = 5 * BEAT;
   shots.push({ d: end, bg: INK, draw(g, t) {
-    const s = 520 * (1.25 - 0.25 * ease(t / 0.2));
+    const s = 520 * (1.25 - 0.25 * ease(t / 0.4));
     g.drawImage(logo, W / 2 - s / 2, 330 - s * 0.247, s, s * 0.495);
     small(g, 'takeitviral.com', 600, WHITE, 64);
-    star(g, { x: 360, y: 1400 - 370 * ease((t - 0.25) / 0.3), w: 400 * size, fill: YELLOW, look: [0, -0.8], lid: t > 1.3 && t < 1.45 ? 1 : 0 });
+    star(g, { x: 360, y: 1400 - 370 * ease((t - 0.5) / 0.5), w: 400 * size, fill: YELLOW, look: [0, -0.8], lid: t > 2 && t < 2.15 ? 1 : 0 });
   } });
-  return { shots, hush: [hush, hush + 1.5], end };
+  for (const s of shots) s.land = 0.4;
+  return { shots, hush: [hush, hush + 5 * BEAT], end };
 }

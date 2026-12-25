@@ -72,18 +72,18 @@ export const tapeStop = (b, t) => tone(b, t, 'sawtooth', 240, 26, 0.42, 0.22, 0.
 
 const BASS = [55, 55, 65.41, 49];
 
-// 120 bpm, so one beat is half a second and every cut can land on it
-export function groove(b, t0, seconds, quiet = [Infinity, 0]) {
+// one beat is half a second unless told otherwise, and every cut lands on one
+export function groove(b, t0, seconds, quiet = [Infinity, 0], beat = 0.5) {
   hiss(b, t0, 'highpass', 5000, 0.7, 0.22, 0.7);
-  for (let i = 0; i < seconds * 2; i++) {
-    const s = i / 2;
-    const t = t0 + s;
-    if (s >= quiet[0] && s < quiet[1]) { if (s === quiet[0]) hiss(b, t, 'bandpass', 300, 2, 0.3, quiet[1] - quiet[0], 6000); continue; }
+  const [from, to] = quiet.map((s) => Math.round(s / beat));
+  for (let i = 0; i < Math.round(seconds / beat); i++) {
+    const t = t0 + i * beat;
+    if (i >= from && i < to) { if (i === from) hiss(b, t, 'bandpass', 300, 2, 0.3, (to - from) * beat, 6000); continue; }
     kick(b, t);
     if (i % 2) clap(b, t);
-    hat(b, t + 0.25);
-    if (i % 4 === 3) { hat(b, t + 0.125); hat(b, t + 0.375); }
+    hat(b, t + beat / 2);
+    if (i % 4 === 3) { hat(b, t + beat / 4); hat(b, t + beat * 0.75); }
     const f = BASS[Math.floor(i / 4) % 4];
-    for (const [d, m] of [[0.125, 1], [0.25, 1], [0.375, 2]]) tone(b, t + d, 'triangle', f * m, f * m * 0.99, 0.1, 0.5, 0.12);
+    for (const [d, m] of [[0.25, 1], [0.5, 1], [0.75, 2]]) tone(b, t + d * beat, 'triangle', f * m, f * m * 0.99, 0.1, 0.5, 0.12);
   }
 }

@@ -1,5 +1,5 @@
 import { audio, bus, groove, kill, swish, tapeStop, thud } from './sound.js';
-import { EDIT, draw, length, raw, ready, starring } from './film.js';
+import { BEAT, EDIT, draw, length, raw, ready, starring } from './film.js';
 import { wall } from './wall.js';
 import { booking } from './booking.js';
 
@@ -567,7 +567,7 @@ function sing(extra) {
   if (score) kill(score);
   score = bus(extra);
   began = performance.now() + 60;
-  groove(score, ac.currentTime + 0.06, story.long - story.end, story.hush);
+  groove(score, ac.currentTime + 0.06, story.long - story.end, story.hush, BEAT);
   thud(score, ac.currentTime + 0.06 + story.long - story.end);
 }
 player.addEventListener('click', () => {
@@ -634,7 +634,7 @@ async function tape() {
     const out = ac.createMediaStreamDestination();
     const stream = screen.captureStream(30);
     stream.addTrack(out.stream.getAudioTracks()[0]);
-    const rec = new MediaRecorder(stream, { mimeType: kind, videoBitsPerSecond: 6e6 });
+    const rec = new MediaRecorder(stream, { mimeType: kind, videoBitsPerSecond: 4e6 });
     const parts = [];
     rec.ondataavailable = (e) => e.data.size && parts.push(e.data);
     const done = new Promise((ok, no) => { rec.onstop = ok; rec.onerror = no; });
